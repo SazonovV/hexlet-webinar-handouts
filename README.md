@@ -7,8 +7,6 @@
 
 [Скачать HTML-презентацию (v17)](https://raw.githubusercontent.com/SazonovV/hexlet-webinar-handouts/main/agent_webinar_dual_mode_v17.html). Сохраните файл на компьютер и откройте в браузере. Внутри доступны режимы Webinar и Deep Dive.
 
-[Отдельная страница Agent Architecture Builder](./agent-architecture-builder-v1.6.html) — дополнительный материал к презентации.
-
 ### Практическое задание: Architecture Review
 
 Базовый уровень · 30–45 минут · Без программирования.
