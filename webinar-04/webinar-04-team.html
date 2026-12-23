@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Практика 04 · Мультиагентное ревью кода</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172b3b;background:#eef3f6;font:16px/1.48 Arial,Helvetica,sans-serif}
+main{width:min(980px,100%);margin:24px auto;background:#fff;border-left:8px solid #136ef6;box-shadow:0 6px 26px #1842590c;padding:30px 44px 26px}
+header,footer,.status,.actions,.meta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{color:#176d78;letter-spacing:1.2px;font-size:13px;font-weight:bold}
+h1{font-size:clamp(28px,4.4vw,40px);line-height:1.11;margin:16px 0 12px;letter-spacing:-.7px}h2{font-size:23px;margin:24px 0 7px;line-height:1.18}
+p{margin:6px 0 12px}.lead{font-size:18px}.muted,footer,small{color:#435f70;font-size:14px}
+table{width:100%;border-collapse:collapse;line-height:1.35;margin:14px 0}
+th,td{text-align:left;padding:10px 14px;vertical-align:top;border-bottom:1px solid #c9d9e1}
+th{width:115px;color:#164a9d;white-space:nowrap}tr:nth-child(odd){background:#f1f6f9}
+.limits{display:flex;flex-wrap:wrap;margin:15px 0;gap:10px 20px;align-items:center;justify-content:space-between;color:#164a9d;padding:11px 16px;background:#edf4ff;font-weight:700}
+.time{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0;gap:14px}.time div{border-top:3px solid #176d78;padding-top:6px}.time b{display:block;color:#176d78;font-size:18px}
+.time div:nth-child(3){border-color:#b56611}.time div:nth-child(3) b{color:#8f4b00}
+.decision{padding:10px 15px;background:#e8f5f4;border-left:4px solid #176d78}
+label,h3{display:block;font-weight:700;font-size:17px;margin:0 0 5px}
+.meta label{flex:1;min-width:220px;color:#164a9d}.meta input{margin-top:5px}
+form{margin-top:20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-top:18px}
+.field p{color:#435f70;margin:0 0 9px;font-size:15px;flex:1}
+.field{display:flex;flex-direction:column;break-inside:avoid}
+input,textarea,button{font:inherit;border:1.5px solid #98afba;border-radius:6px;padding:10px 12px;color:inherit;line-height:1.4;background:white}
+input,textarea{width:100%;display:block;font-size:16px;font-weight:400;color:#172b3b}
+textarea{background:#fbfdff;min-height:110px;resize:vertical;overflow-y:hidden}textarea::placeholder{color:#627888}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #a9ceff;outline-offset:1px;border-color:#136ef6}
+button{color:#16566e;border-color:#96b8c5;font-weight:bold;cursor:pointer;font-size:15px}
+button:first-child{background:#176d78;color:#fff;border-color:#176d78}button:hover{background:#edf4ff;color:#164a9d}
+.smallcaps{font-size:13px;color:#176d78;letter-spacing:.5px;line-height:1.4;font-weight:bold;margin:0 0 4px}
+.diagram{margin-top:19px;border-top:1px solid #c9d9e1;padding-top:16px}
+.actions{margin:20px 0 12px;justify-content:flex-start;gap:8px}.status{margin-top:20px;color:#435f70;font-size:14px}
+#progress{color:#176d78;font-weight:bold}footer{margin-top:18px;border-top:1px solid #c9d9e1;padding-top:14px}
+#message{font-size:14px;color:#164a9d;min-height:20px}
+.printval{display:none}.defence{margin-top:22px;border-top:2px solid #176d78}.defence h2{margin-top:16px}
+@media(max-width:720px){body{background:white}main{margin:0;border-left-width:5px;padding:20px}.fields{grid-template-columns:1fr}.time{grid-template-columns:1fr 1fr;font-size:15px}.limits{gap:4px}.meta label{min-width:100%}th,td{padding:9px 7px}th{width:70px}header{font-size:11px}}
+@page{size:A4;margin:13mm}
+@media print{body{background:white;font-size:10.4pt}main{box-shadow:none;padding:0;width:100%;margin:0;border:0}header{font-size:9pt}h1{font-size:21pt}h2{font-size:15pt}.muted,small,.field p{font-size:10pt}.lead{font-size:12pt}.actions,.status,#message,footer,input,textarea,.online{display:none!important}.printval{display:block;min-height:14mm;border:1px solid #b1c6ce;border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere;padding:6px;font-weight:400;font-size:10pt;color:#172b3b}.meta .printval{min-height:9mm}.diagram .printval{min-height:29mm}.fields{grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:12px}.field p{flex:0 auto}form{break-before:page;margin:0}.field label,.meta label{font-size:11pt}.smallcaps{font-size:9pt}.defence,.diagram,.field{break-inside:avoid}.defence h2{font-size:14pt}.time{grid-template-columns:repeat(4,1fr)}.time b{font-size:11pt}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head>
+<body><main>
+<header><span>ВЕБИНАР 04　 /　 КОМАНДНАЯ ПРАКТИКА</span><span>15–20 МИНУТ　 +　 10 МИНУТ НА ВСЕ КОМАНДЫ</span><img src="data:image/png;base64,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" alt="Хекслет" width="25" height="37"></header>
+<h1>Мультиагентное ревью кода</h1>
+<p class="lead">Магазин запускает массовую рассылку. Оператор выбирает заказы и нажимает «Уведомить о доставке». СМС должны получить только клиенты из выбранных заказов.</p>
+<div class="limits"><span>40 PR в день</span><span>До 10 PR в день с несколькими агентами</span><span>3 минуты на первый итог</span></div>
+<table aria-label="Изменения для ревью"><tbody>
+<tr><th scope="row">PR #104</th><td>Добавляет массовую отправку СМС. Во время выбора список может обновиться, а заказы поменяться местами.</td></tr>
+<tr><th scope="row">PR #105</th><td>Исправляет опечатку в подсказке на том же экране. Логика не меняется.</td></tr>
+</tbody></table>
+<p><b>Доступны</b> diff, файлы на конкретном коммите, отчёты CI и стенд с заглушкой СМС. Используйте только тестовые данные. Реальные СМС отправлять нельзя.</p>
+<p><b>Правила пилота.</b> Система оставляет в PR один общий комментарий и может его обновить. Первый итог нужен через три минуты после открытия PR. Решение о слиянии принимает человек. Все числа учебные.</p>
+<h2>Что случилось в PR #104</h2>
+<p>Оператор отметил №1248. После обновления списка наверх поднялся №1251.</p>
+<div class="time"><div><b>10:00</b>Открыт PR. Началось ревью коммита C1.</div><div><b>10:02</b>Автор прислал C2. Срок ответа тот же.</div><div><b>10:02:30</b>В отчёте по C1 заглушка получила №1251 вместо №1248.</div><div><b>10:03</b>Отчёта по C2 пока нет. Пора ответить автору.</div></div>
+<div class="decision"><b>Результат команды</b> — одна схема с подписями на стрелках, шесть коротких ответов и текст комментария в пункте 5. Покажите, в каком случае подключаете второго агента и зачем.</div>
+<p class="muted online">Выберите докладчика и того, кто заполнит бланк на общем экране. Ответы видны только в этом окне. Для совместной работы скопируйте шаблон в документ команды.</p>
+<form id="answer" onsubmit="return false">
+<div class="meta"><label>Команда<input id="team" autocomplete="off"></label><label>Докладчик<input id="who" autocomplete="off"></label></div>
+<div class="field diagram"><label for="diagram">Схема ревью для двух PR</label>
+<p>Покажите путь от открытия PR до публикации. Подпишите, кто передаёт задание, версию кода и доказательства. Можно вставить ссылку на доску или записать связи текстом.</p>
+<textarea id="diagram" rows="3" placeholder="Источник → что передаёт → получатель&#10;Условие, при котором маршрут меняется"></textarea></div>
+<div class="fields">
+<div class="field"><div class="smallcaps">0–3 МИН</div><label for="q0">1. Отбор PR</label><p>Какие проверки нужны #104 и #105? Как выбрать до 10 PR в день, для которых оправдана работа нескольких агентов?</p><textarea id="q0" rows="3" placeholder="Условие отбора и маршрут каждого PR"></textarea></div>
+<div class="field"><div class="smallcaps">3–10 МИН</div><label for="q1">2. Роли</label><p>Какие решения каждый агент принимает сам? Что можно поручить обычному коду или тесту?</p><textarea id="q1" rows="3" placeholder="Роль, решение, доступные инструменты"></textarea></div>
+<div class="field"><div class="smallcaps">3–10 МИН</div><label for="q2">3. Передача задачи</label><p>Какой паттерн вы выбрали и почему? Что получит второй агент и в каком виде вернёт результат?</p><textarea id="q2" rows="3" placeholder="Поручение, входные данные, ответ"></textarea></div>
+<div class="field"><div class="smallcaps">3–10 МИН</div><label for="q3">4. Общий вывод</label><p>Каких доказательств достаточно для замечания? Кто разрешит разногласие и обновит общий комментарий?</p><textarea id="q3" rows="3" placeholder="Доказательство и правило публикации"></textarea></div>
+<div class="field"><div class="smallcaps">10–15 МИН</div><label for="q4">5. Смена коммита</label><p>Что произойдёт с отчётом по C1? Напишите 1–2 фразы автору в 10:03. Укажите, кто продолжит проверку C2.</p><textarea id="q4" rows="3" placeholder="Текст комментария и следующий шаг"></textarea></div>
+<div class="field"><div class="smallcaps">10–15 МИН</div><label for="q5">6. Польза</label><p>Как сравните схему с одним агентом с тем же чек-листом? При каком результате оставите второго агента?</p><textarea id="q5" rows="3" placeholder="Что измерите, с чем сравните и какой порог выберете"></textarea></div>
+</div>
+<p class="muted"><b>Ещё 5 минут.</b> Дневной лимит исчерпан. Пришёл новый PR с риском отправки СМС другому клиенту. Добавьте на схему запасной маршрут.</p>
+<div class="defence"><h2>Защита решения за 2 минуты</h2>
+<p><b>30 секунд.</b> Объясните, почему пути двух PR совпадают или расходятся. <b>60 секунд.</b> Покажите схему и прочитайте ваш ответ в 10:03. <b>30 секунд.</b> Назовите критерий, по которому оставите второго агента.</p>
+<p class="muted">На выступления всех команд есть 8 минут. При другом числе групп разделите их поровну. Последние 2 минуты отведите на сравнение решений.</p></div>
+<div class="status"><span id="progress"></span><span>Перед закрытием сохраните ответ или скопируйте его в чат.</span></div>
+<div class="actions"><button type="button" id="save">Скачать ответ .md</button><button type="button" id="copy">Копировать ответ</button><button type="button" id="blank">Копировать шаблон</button><button type="button" id="print">Печать / PDF</button></div>
+<div id="message" aria-live="polite"></div></form>
+<footer><span>Влад Сазонов　 /　 Хекслет</span><span>Практика　 /　 Слайды 21–24</span></footer>
+</main><script>
+const byId=id=>document.getElementById(id);
+const fields=[...document.querySelectorAll('input,textarea')];
+const qs=[["1. Отбор PR", "Какие проверки нужны #104 и #105? Как выбрать до 10 PR в день, для которых оправдана работа нескольких агентов?", "0–3 мин", "Условие отбора и маршрут каждого PR"], ["2. Роли", "Какие решения каждый агент принимает сам? Что можно поручить обычному коду или тесту?", "3–10 мин", "Роль, решение, доступные инструменты"], ["3. Передача задачи", "Какой паттерн вы выбрали и почему? Что получит второй агент и в каком виде вернёт результат?", "3–10 мин", "Поручение, входные данные, ответ"], ["4. Общий вывод", "Каких доказательств достаточно для замечания? Кто разрешит разногласие и обновит общий комментарий?", "3–10 мин", "Доказательство и правило публикации"], ["5. Смена коммита", "Что произойдёт с отчётом по C1? Напишите 1–2 фразы автору в 10:03. Укажите, кто продолжит проверку C2.", "10–15 мин", "Текст комментария и следующий шаг"], ["6. Польза", "Как сравните схему с одним агентом с тем же чек-листом? При каком результате оставите второго агента?", "10–15 мин", "Что измерите, с чем сравните и какой порог выберете"]];
+const blank="# Спроектируйте мультиагентное ревью кода\n\nВыберите докладчика. У вас 15–20 минут на схему и шесть коротких ответов. На защиту всех решений отведено ещё 10 минут.\n\n## Условия пилота\n\nМагазин запускает массовую рассылку. СМС о доставке должны получать только клиенты из выбранных оператором заказов.\n\n- PR #104 добавляет массовую отправку СМС. Список обновляется во время выбора.\n- PR #105 исправляет опечатку в подсказке на том же экране. Логика не меняется.\n- Из 40 PR за день не более 10 можно проверять несколькими агентами. Первый итог нужен через три минуты после открытия PR. Смена коммита не продлевает срок.\n- Оставьте один общий комментарий в PR. Его можно обновить. Решение о слиянии принимает человек.\n- Доступны diff, исходники на конкретном коммите, отчёты CI и стенд с заглушкой СМС. Используйте только тестовые данные. Отправка реальных СМС запрещена.\n\n## События в PR #104\n\nОператор отметил №1248. При обновлении списка наверх поднялся №1251.\n\n- 10:00. Началась проверка коммита C1.\n- 10:02. Автор прислал C2.\n- 10:02:30. Пришёл отчёт по C1. Заглушка получила №1251 вместо №1248.\n- 10:03. Срок ответа. Отчёта по C2 пока нет.\n\n## Решение\n\nКоманда — ___\nДокладчик — ___\n\nСхема от открытия каждого PR до общего комментария. Подпишите на стрелках, какие данные передаются. Можно приложить ссылку или записать связи текстом.\n\n___\n\n### 1. Отбор PR · 0–3 мин\n\nКакие проверки нужны #104 и #105? Как выбрать до 10 PR в день, для которых оправдана работа нескольких агентов?\n\n___\n\n### 2. Роли · 3–10 мин\n\nКакие решения каждый агент принимает сам? Что можно поручить обычному коду или тесту?\n\n___\n\n### 3. Передача задачи · 3–10 мин\n\nКакой паттерн вы выбрали и почему? Что получит второй агент и в каком виде вернёт результат?\n\n___\n\n### 4. Общий вывод · 3–10 мин\n\nКаких доказательств достаточно для замечания? Кто разрешит разногласие и обновит общий комментарий?\n\n___\n\n### 5. Смена коммита · 10–15 мин\n\nЧто произойдёт с отчётом по C1? Напишите 1–2 фразы автору в 10:03. Укажите, кто продолжит проверку C2.\n\n___\n\n### 6. Польза · 10–15 мин\n\nКак сравните схему с одним агентом с тем же чек-листом? При каком результате оставите второго агента?\n\n___\n\n## Если есть ещё 5 минут\n\nЛимит исчерпан. Пришёл новый PR с риском отправки СМС другому клиенту. Добавьте на схему запасной маршрут.\n\n## Презентация\n\nПервые 8 минут делятся поровну между докладчиками. Для четырёх команд на каждую приходится 2 минуты. За 30 секунд объясните выбор для #104 и #105. За минуту покажите схему и прочитайте ответ в 10:03. За последние 30 секунд назовите критерий пользы. Ещё 2 минуты остаются на сравнение решений.\n";
+const form=byId('answer');
+let dirty=false;
+for(const el of fields){
+ const mirror=document.createElement('div');mirror.className='printval';el.after(mirror)
+ function refresh(){
+  mirror.textContent=el.value;
+  if(el.tagName==='TEXTAREA'){el.style.height='auto';el.style.height=(el.scrollHeight+3)+'px'}
+  byId('progress').textContent='Заполнено разделов — '+fields.slice(2).filter(t=>t.value.trim()).length+' из 7'
+ }
+ el.addEventListener('input',()=>{refresh();dirty=true;byId('message').textContent=''});
+ window.addEventListener('resize',refresh);window.addEventListener('pageshow',refresh);window.addEventListener('beforeprint',refresh);refresh();
+}
+const line=id=>byId(id).value.trim()||'___';
+function output(){
+ return ['# Ревью PR #104 и #105','Команда — '+line('team'),'Докладчик — '+line('who'),'## Схема ревью',line('diagram'),...qs.map(([t,q],i)=>'## '+t+'\n\n'+line('q'+i))].join('\n\n')+'\n'
+}
+function save(text,name){
+ const link=document.createElement('a');link.download=name;
+ link.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+byId('save').onclick=()=>{save(output(),'review-104.md');dirty=false;byId('message').textContent='Проверьте папку загрузок. Файл ответа — review-104.md.'}
+async function copy(txt,isBlank){
+ let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.left='-9000px';document.body.append(ta);ta.select();
+  try{ok=document.execCommand('copy')}catch(e){}ta.remove();
+ }
+ if(ok){if(!isBlank)dirty=false;byId('message').textContent=isBlank?'Шаблон с условием скопирован. Вставьте его в документ команды.':'Ответ скопирован. Вставьте его в чат или документ.'}
+ else{save(txt,isBlank?'review-template.md':'review-104.md');byId('message').textContent='Буфер обмена недоступен. Текст отправлен в загрузки в формате Markdown.'}
+}
+byId('copy').onclick=()=>copy(output(),false);
+byId('blank').onclick=()=>copy(blank,true);
+byId('print').onclick=()=>window.print();
+window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue=''}})
+</script></body></html>
